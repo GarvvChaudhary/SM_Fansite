@@ -9,7 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,100..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css" onerror="if(!this.n)this.n=0;if(this.n++<5)setTimeout(()=>this.href=this.href,500)">
+<link rel="preload" as="script" href="tracks.js">
+<link rel="preload" as="script" href="data.js">
+<link rel="preload" as="script" href="logo.js">
+<link rel="preload" as="script" href="audio.js">
+<link rel="preload" as="script" href="page.js">
+<link rel="preload" as="script" href="globe.js">
 </head>
 <body data-tone="dark">
 
@@ -124,11 +130,14 @@
   <i id="pBar"></i>
 </aside>
 
-<script src="tracks.js"></script>
-<script src="data.js"></script>
-<script src="logo.js"></script>
-<script src="audio.js"></script>
-<script src="page.js"></script>
-<script src="globe.js"></script>
+<script>
+// Loads the site's scripts in order. A dropped connection is retried instead of leaving a blank page.
+(async () => {
+  for (const { href } of document.querySelectorAll('link[as=script]')) for (let i = 0; i < 6; i++) {
+    if (await new Promise(r => { const s = document.createElement('script'); s.src = href; s.onload = () => r(true); s.onerror = () => { s.remove(); r(false); }; document.body.append(s); })) break;
+    await new Promise(r => setTimeout(r, 300 * 2 ** i));
+  }
+})();
+</script>
 </body>
 </html>
