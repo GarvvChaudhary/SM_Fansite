@@ -4,7 +4,7 @@
 const Music = (() => {
   const el = new Audio(); el.preload = 'none'; el.volume = .8;
   const subs = [], out = new Float32Array(32), env = {};
-  let key = 'red', wanted = true, own = false, yt = null, ready = false, mode = location.protocol === 'file:' ? 'el' : 'yt', state = -1, loaded = 'red', dead = {};
+  let key = 'red', wanted = true, own = false, yt = null, ready = false, mode = location.protocol === 'file:' ? 'el' : 'yt', state = -1, loaded = 'red', dead = {}, swapped = 0, run2 = 0, stuck = 0, clocked = false, lastC = 0;
   const emit = () => subs.forEach(f => f({ key, playing: playing(), mode }));
   const playing = () => mode === 'yt' ? state === 1 || (state === 3 && wanted) : !el.paused;
   const modeFor = k => (k === 'red' && own) || location.protocol === 'file:' || !VIDEOS[k] || dead[k] || dead.all ? 'el' : 'yt';
@@ -13,14 +13,14 @@ const Music = (() => {
   probe.onloadedmetadata = () => { own = true; if (key === 'red') { const on = playing(); halt(); mode = 'el'; loaded = null; if (on || wanted) run(); } };
   if (window.OWN_RED) probe.src = OWN_RED;
 
-  function halt() { el.pause(); if (ready && state !== -1) yt.pauseVideo(); }
+  function halt() { el.pause(); if (ready) yt.pauseVideo(); if (mode === 'yt') state = 2; run2 = stuck = 0; clocked = false; }
   function run() {
     const m = modeFor(key); if (m !== mode) { halt(); mode = m; loaded = null; state = -1; }
     if (mode === 'el') {
       if (loaded !== key) { el.src = key === 'red' && own ? OWN_RED : TRACKS[key].p; loaded = key; }
       el.play().catch(() => {});
     } else if (ready) {
-      if (loaded !== key) { loaded = key; yt.loadVideoById(VIDEOS[key]); } else yt.playVideo();
+      if (loaded !== key) { loaded = key; swapped = Date.now(); state = 3; yt.loadVideoById(VIDEOS[key]); } else yt.playVideo();
     }
     analyse(key); emit();
   }
@@ -35,13 +35,19 @@ const Music = (() => {
     window.onYouTubeIframeAPIReady = () => {
       yt = new YT.Player('yt', { width: 480, height: 270, videoId: VIDEOS.red, playerVars: { playsinline: 1, rel: 0, origin: location.origin }, events: {
         onReady: () => { ready = true; yt.setVolume(80); if (wanted) run(); },
-        onStateChange: e => { state = e.data; if (state === 0) ended(); else if (state === 1) wanted = true; else if (state === 2 && mode === 'yt') wanted = false; emit(); },
+        onStateChange: e => { if (e.data === 2 && Date.now() - swapped < 1500 && wanted) return; if (e.data === -1 && clocked) return; clocked = false; state = e.data; if (state === 0) ended(); else if (state === 1) wanted = true; else if (state === 2 && mode === 'yt') wanted = false; emit(); },
         onError: () => fail(key)
       } });
     };
     const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => fail('all'); document.head.append(s);
     setTimeout(() => { if (!ready) fail('all'); }, 12000);
   }
+
+  // After a track change YouTube can keep reporting "not started" while the song plays, so the moving clock has the last word.
+  setInterval(() => {
+    if (mode !== 'yt' || !ready) return; const c = yt.getCurrentTime?.() || 0, moved = c !== lastC; lastC = c; run2 = moved ? run2 + 1 : 0; stuck = moved ? 0 : stuck + 1;
+    if (run2 >= 2 && state !== 1) { state = 1; wanted = clocked = true; emit(); } else if (clocked && stuck >= 4) { state = 2; clocked = wanted = false; emit(); }
+  }, 400);
 
   // YouTube doesn't expose its audio, so the visuals are drawn from the same song's preview, analysed once.
   async function analyse(k) {
