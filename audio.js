@@ -1,0 +1,81 @@
+// The music. Full songs play through the official YouTube player that sits in the bottom bar.
+// If YouTube isn't reachable (or the page was opened by double-click, where YouTube refuses to play), the
+// 30-second official preview is used instead. Your own copy at audio/red.mp3 takes priority for RED.
+const Music = (() => {
+  const el = new Audio(); el.preload = 'none'; el.volume = .8;
+  const subs = [], out = new Float32Array(32), env = {};
+  let key = 'red', wanted = true, own = false, yt = null, ready = false, mode = location.protocol === 'file:' ? 'el' : 'yt', state = -1, loaded = 'red', dead = {};
+  const emit = () => subs.forEach(f => f({ key, playing: playing(), mode }));
+  const playing = () => mode === 'yt' ? state === 1 || (state === 3 && wanted) : !el.paused;
+  const modeFor = k => (k === 'red' && own) || location.protocol === 'file:' || !VIDEOS[k] || dead[k] || dead.all ? 'el' : 'yt';
+
+  const probe = new Audio(); probe.preload = 'metadata';
+  probe.onloadedmetadata = () => { own = true; if (key === 'red') { const on = playing(); halt(); mode = 'el'; loaded = null; if (on || wanted) run(); } };
+  if (window.OWN_RED) probe.src = OWN_RED;
+
+  function halt() { el.pause(); if (ready && state !== -1) yt.pauseVideo(); }
+  function run() {
+    const m = modeFor(key); if (m !== mode) { halt(); mode = m; loaded = null; state = -1; }
+    if (mode === 'el') {
+      if (loaded !== key) { el.src = key === 'red' && own ? OWN_RED : TRACKS[key].p; loaded = key; }
+      el.play().catch(() => {});
+    } else if (ready) {
+      if (loaded !== key) { loaded = key; yt.loadVideoById(VIDEOS[key]); } else yt.playVideo();
+    }
+    analyse(key); emit();
+  }
+  function play(k) { wanted = true; if (k) key = k; run(); }
+  function pause() { wanted = false; halt(); emit(); }
+  const toggle = () => playing() ? pause() : play();
+  const ended = () => { if (key === 'red') { mode === 'yt' ? (yt.seekTo(0), yt.playVideo()) : (el.currentTime = 0, el.play()); } else play('red'); };
+  const fail = k => { dead[k] = 1; loaded = null; if (key === k || k === 'all') { state = -1; wanted ? run() : (mode = modeFor(key), emit()); } };
+
+  ['play', 'pause'].forEach(n => el.addEventListener(n, emit)); el.addEventListener('ended', ended);
+  if (mode === 'yt') {
+    window.onYouTubeIframeAPIReady = () => {
+      yt = new YT.Player('yt', { width: 480, height: 270, videoId: VIDEOS.red, playerVars: { playsinline: 1, rel: 0, origin: location.origin }, events: {
+        onReady: () => { ready = true; yt.setVolume(80); if (wanted) run(); },
+        onStateChange: e => { state = e.data; if (state === 0) ended(); else if (state === 1) wanted = true; else if (state === 2 && mode === 'yt') wanted = false; emit(); },
+        onError: () => fail(key)
+      } });
+    };
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => fail('all'); document.head.append(s);
+    setTimeout(() => { if (!ready) fail('all'); }, 12000);
+  }
+
+  // YouTube doesn't expose its audio, so the visuals are drawn from the same song's preview, analysed once.
+  async function analyse(k) {
+    if (env[k]) return; env[k] = [];
+    try {
+      const buf = await new OfflineAudioContext(1, 1, 22050).decodeAudioData(await (await fetch(TRACKS[k].p)).arrayBuffer());
+      const x = buf.getChannelData(0), N = 1024, hop = 735, re = new Float32Array(N), im = new Float32Array(N), fr = [];
+      const win = Float32Array.from({ length: N }, (_, i) => .5 - .5 * Math.cos(2 * Math.PI * i / N)), edge = Array.from({ length: 33 }, (_, i) => Math.floor(2 + Math.pow(i / 32, 1.8) * 300));
+      for (let o = 0, c = 0; o + N < x.length; o += hop, c++) {
+        for (let i = 0; i < N; i++) { re[i] = x[o + i] * win[i]; im[i] = 0; }
+        for (let i = 1, j = 0; i < N; i++) { let b = N >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { const t = re[i]; re[i] = re[j]; re[j] = t; } }
+        for (let L = 2; L <= N; L <<= 1) { const a = -2 * Math.PI / L, wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < N; i += L) { let cr = 1, ci = 0; for (let j = 0; j < L / 2; j++) { const p = i + j, q = p + L / 2, tr = re[q] * cr - im[q] * ci, ti = re[q] * ci + im[q] * cr; re[q] = re[p] - tr; im[q] = im[p] - ti; re[p] += tr; im[p] += ti; const n = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = n; } } }
+        const f = new Float32Array(32); for (let b = 0; b < 32; b++) { let s = 0; const hi = Math.max(edge[b + 1], edge[b] + 1); for (let i = edge[b]; i < hi; i++) s += Math.hypot(re[i], im[i]); f[b] = Math.log1p(s / (hi - edge[b])); } fr.push(f);
+        if (c % 120 === 119) await new Promise(r => setTimeout(r));
+      }
+      for (let b = 0; b < 32; b++) { const v = fr.map(f => f[b]).sort((p, q) => p - q), lo = v[v.length * .2 | 0], hi = v[v.length * .97 | 0] || 1; fr.forEach(f => { f[b] = Math.min(1, Math.max(0, (f[b] - lo) / (hi - lo || 1))) ** 1.4 * .85; }); }
+      env[k] = fr;
+    } catch { /* the gentle pulse below covers it */ }
+  }
+  const now = () => mode === 'yt' ? (ready && yt.getCurrentTime?.()) || 0 : el.currentTime, dur = () => mode === 'yt' ? (ready && yt.getDuration?.()) || 0 : el.duration || 0;
+  function tick(t) {
+    requestAnimationFrame(tick); const on = playing(), e = env[key], f = on && e?.length ? e[Math.floor(now() * 30) % e.length] : null;
+    for (let i = 0; i < 32; i++) { const v = f ? f[i] : on ? .25 + .25 * Math.sin(t / 170 + i * .9) * Math.sin(t / 310 + i) : 0; out[i] += (v - out[i]) * (v > out[i] ? .5 : .16); }
+  }
+  requestAnimationFrame(tick);
+
+  // Browsers block sound until the visitor interacts, so the first tap or key press starts it.
+  const go = e => {
+    if (e.type === 'keydown' && ['Tab', 'Shift', 'Escape', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+    off(); if (e.target.closest?.('[data-toggle],[data-k],a,#space')) return; if (wanted && !playing()) run();
+  };
+  const off = () => ['click', 'keydown'].forEach(n => removeEventListener(n, go, true));
+  ['click', 'keydown'].forEach(n => addEventListener(n, go, true));
+  if (mode === 'el') run();
+
+  return { play, pause, toggle, levels: out, now, dur, bass: () => (out[0] + out[1] + out[2]) / 3, get key() { return key; }, get playing() { return playing(); }, get mode() { return mode; }, on: f => { subs.push(f); f({ key, playing: playing(), mode }); } };
+})();

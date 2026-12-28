@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seedhe Maut fan archive</title>
+<meta name="description" content="An unofficial fan-made history of Seedhe Maut: from cyphers in Deer Park to a world tour.">
+<link rel="icon" href="https://www.seedhemaut.com/wp-content/uploads/2025/08/Sm-header-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,100..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-tone="dark">
+
+<button id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span class="sm" data-sm></span></button>
+<div id="menu" aria-hidden="true" inert>
+  <nav aria-label="Pages"><ul id="menuList"></ul></nav>
+  <p>Unofficial. Made by a fan.</p>
+</div>
+<nav id="dots" aria-label="Page position"></nav>
+
+<main>
+<section class="page hero" id="top" data-name="Start">
+  <img class="portrait" id="portrait" alt="Encore ABJ and Calm in sunglasses, side by side" fetchpriority="high">
+  <div class="hero-copy" data-a>
+    <p>Two rappers from Delhi, one name, a decade of refusing to slow down. A fan-made archive of how Calm and Encore ABJ got here.</p>
+    <button class="btn" data-toggle><i class="ico"></i><span data-toggle-label>Play RED</span></button>
+  </div>
+  <h1 aria-label="Seedhe Maut"><span class="word" aria-hidden="true"><b>S</b><b>E</b><b>E</b><b>D</b><b>H</b><b>E</b></span><span class="word" aria-hidden="true"><b>M</b><b>A</b><b>U</b><b>T</b></span></h1>
+</section>
+
+<section id="history" data-name="History">
+  <h2 class="sr">How they got here, year by year</h2>
+  <div class="page deck">
+    <div class="table" id="table">
+      <div class="platter" id="platter"></div>
+      <div class="vinyl"><div class="label" id="label"><img id="labelA" alt=""><img id="labelB" alt=""></div><i class="sheen"></i><i class="spindle"></i></div>
+      <svg class="arm" viewBox="0 0 100 100" aria-hidden="true"><g id="arm">
+        <path d="M61 5 L55.4 15 " stroke="#3a3330" stroke-width="5.2" stroke-linecap="round"/>
+        <path d="M58 11 L36 41.5 L31 45.6" fill="none" stroke="#d9d2c8" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M33.6 43.4 L28.4 47.7" stroke="#120606" stroke-width="3.6" stroke-linecap="round"/><path d="M33.6 43.4 L28.4 47.7" stroke="#f6c21c" stroke-width="1" stroke-linecap="round"/>
+        <circle cx="56" cy="14" r="4.4" fill="#120606" stroke="#d9d2c8" stroke-width=".9"/><circle cx="56" cy="14" r="1.5" fill="#f6c21c"/>
+      </g></svg>
+    </div>
+    <div class="chapters" id="chapters"></div>
+  </div>
+</section>
+
+<section class="page ink" id="live" data-name="Biggest shows">
+  <h2 data-a>60,000 tickets. One Delhi duo.</h2>
+  <div class="live">
+    <ol class="shows" id="shows"></ol>
+    <div class="live-side" data-a>
+      <img id="livePhoto" src="https://www.seedhemaut.com/wp-content/uploads/2025/08/Home-02-Desktop-footer-images_0000s_0001_RAW06264-Enhanced-NR-9_6_11zon.jpg" alt="Seedhe Maut on stage with flames behind them and hands raised in the crowd">
+      <p>The SMX tour, ten years of Seedhe Maut, ran from Jaipur on 1 November to Gurugram on 27 December 2025. Its 60,000 tickets were reported across eleven cities.</p>
+      <div class="next"><h3>Next show</h3><div id="upcoming"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="page red" id="cities" data-name="Home turf">
+  <h2 data-a>Where they keep coming back</h2>
+  <div class="turf" id="turf"></div>
+  <p class="note" data-a>One figure for each show in public gig listings, 2022 to 2026. Early cyphers and college shows went unlisted, so the real totals are higher.</p>
+</section>
+
+<section class="page sun" id="world" data-name="World">
+  <h2 data-a>Then they took it everywhere else</h2>
+  <div class="world">
+    <div class="mapbox"><canvas id="map" role="img" aria-label="Dotted world map with lines from Delhi to every city on the 2026 world tour"></canvas></div>
+    <dl class="facts" id="facts">
+      <div data-a><dt><span data-count="23">23</span> dates</dt><dd>announced for the SMX World Tour, run by their own label</dd></div>
+      <div data-a><dt><span data-count="1">1</span> billion</dt><dd>streams reported for 2025</dd></div>
+      <div data-a><dt>Glastonbury</dt><dd>played a set at the 2025 festival</dd></div>
+      <div data-a><dt>Call of Duty</dt><dd>“Raat Ki Rani” is in a Modern Warfare 4 mission</dd></div>
+    </dl>
+    <div class="stops" id="stops"></div>
+  </div>
+</section>
+
+<section class="page red" id="collabs" data-name="Collabs">
+  <h2 data-a>The big link-ups</h2>
+  <div class="collab">
+    <ul id="collabList"></ul>
+    <figure data-a><div class="cover"><img id="collabArt" alt=""></div><figcaption id="collabNote"></figcaption></figure>
+  </div>
+</section>
+
+<section class="page ink" id="features" data-name="Features">
+  <h2 data-a>Guests on other people’s songs</h2>
+  <div class="grid" id="featGrid"></div>
+</section>
+
+<section class="page space" id="globe" data-name="Live from Earth">
+  <canvas id="space" aria-label="A Seedhe Maut concert on top of the Earth, with their best-known tracks orbiting around it"></canvas>
+  <h2 data-a>Live from Earth</h2>
+  <p class="globe-hint" id="globeHint" data-a>Drag to spin. Tap a track to play it.</p>
+  <ul class="sr" id="globeList"></ul>
+</section>
+
+<footer class="page ink" id="end" data-name="Credits">
+  <button class="end-logo" id="endLogo" aria-label="Swing the sword"><span class="sm" data-sm></span></button>
+  <p class="foot-big" data-a>Made by a fan. Not affiliated with Seedhe Maut, DL91 or Azadi Records.</p>
+  <div class="foot-cols">
+    <div data-a><h3>The real thing</h3><a href="https://www.seedhemaut.com/">seedhemaut.com</a><a href="https://www.youtube.com/@SeedheMaut">YouTube</a><a href="https://open.spotify.com/artist/2oBG74gAocPMFv6Ij9ykdo">Spotify</a><a href="https://www.instagram.com/seedhemaut/">Instagram</a></div>
+    <div data-a><h3>Where the facts come from</h3><a href="https://en.wikipedia.org/wiki/Seedhe_Maut">Wikipedia</a><a href="https://rollingstoneindia.com/seedhe-maut-smx-tour-dates-tickets-cities">Rolling Stone India</a><a href="https://www.ticketfairy.com/word/2026/06/18/seedhe-maut-unveil-massive-uk-europe-and-north-america-tour/">Ticket Fairy</a><a href="https://www.musicplus.in/rolling-loud-india-2026-55000-fans-2027-return/">MusicPlus</a><a href="https://www.shazam.com/artist/seedhe-maut/1233336608/events">Shazam gig listings</a></div>
+    <div data-a><h3>Credits</h3><span>Songs play from official YouTube uploads.</span><span>Portrait and cover art: Apple Music.</span><span>Logo and stage photo: seedhemaut.com.</span><a href="https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_earth_daymap.jpg">Earth: Solar System Scope, CC BY 4.0</a></div>
+  </div>
+</footer>
+</main>
+
+<div id="tv" aria-label="Now playing video"><div id="yt"></div></div>
+<aside class="player" aria-label="Music player">
+  <button id="toggle" data-toggle aria-label="Play music"><i class="ico"></i></button>
+  <div class="slot"><img id="pArt" alt=""></div>
+  <div class="p-text"><strong id="pTitle"></strong><span id="pArtist"></span></div>
+  <canvas id="pWave" aria-hidden="true"></canvas>
+  <span id="pTime"></span>
+  <button id="backRed" class="chip" hidden><span><i style="font-style:normal">Back to </i>RED</span></button>
+  <button id="tvBtn" class="chip" aria-expanded="false">Watch</button>
+  <i id="pBar"></i>
+</aside>
+
+<script src="tracks.js"></script>
+<script src="data.js"></script>
+<script src="logo.js"></script>
+<script src="audio.js"></script>
+<script src="page.js"></script>
+<script src="globe.js"></script>
+</body>
+</html>
