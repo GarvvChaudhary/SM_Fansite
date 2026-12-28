@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Seedhe Maut fan archive</title>
+<title>Seedhe Maut Junc</title>
 <meta name="description" content="An unofficial fan-made history of Seedhe Maut: from cyphers in Deer Park to a world tour.">
 <link rel="icon" href="https://www.seedhemaut.com/wp-content/uploads/2025/08/Sm-header-logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,9 +25,9 @@
   <img class="portrait" id="portrait" alt="Encore ABJ and Calm in sunglasses, side by side" fetchpriority="high">
   <div class="hero-copy" data-a>
     <p>Two rappers from Delhi, one name, a decade of refusing to slow down. A fan-made archive of how Calm and Encore ABJ got here.</p>
-    <button class="btn" data-toggle><i class="ico"></i><span data-toggle-label>Play RED</span></button>
+    <p class="cue" id="cue">Tap the name for sound</p>
   </div>
-  <h1 aria-label="Seedhe Maut"><span class="word" aria-hidden="true"><b>S</b><b>E</b><b>E</b><b>D</b><b>H</b><b>E</b></span><span class="word" aria-hidden="true"><b>M</b><b>A</b><b>U</b><b>T</b></span></h1>
+  <h1 aria-label="Seedhe Maut" data-toggle><span class="word" aria-hidden="true"><b>S</b><b>E</b><b>E</b><b>D</b><b>H</b><b>E</b></span><span class="word" aria-hidden="true"><b>M</b><b>A</b><b>U</b><b>T</b></span></h1>
 </section>
 
 <section id="history" data-name="History">
@@ -83,7 +83,7 @@
   <h2 data-a>The big link-ups</h2>
   <div class="collab">
     <ul id="collabList"></ul>
-    <figure data-a><div class="cover"><img id="collabArt" alt=""></div><figcaption id="collabNote"></figcaption></figure>
+    <figure data-a><div class="cover"><img id="collabArt" alt=""></div><figcaption><p id="collabNote"></p><button class="btn" id="collabPlay"><i class="ico"></i><span></span></button></figcaption></figure>
   </div>
 </section>
 
@@ -93,9 +93,11 @@
 </section>
 
 <section class="page space" id="globe" data-name="Live from Earth">
+  <div id="tv" aria-label="The current song's video, on the stage screen"><div id="yt"></div></div>
   <canvas id="space" aria-label="A Seedhe Maut concert on top of the Earth, with their best-known tracks orbiting around it"></canvas>
   <h2 data-a>Live from Earth</h2>
   <p class="globe-hint" id="globeHint" data-a>Drag to spin. Tap a track to play it.</p>
+  <button class="chip" id="fly">Watch from the crowd</button>
   <ul class="sr" id="globeList"></ul>
 </section>
 
@@ -110,7 +112,6 @@
 </footer>
 </main>
 
-<div id="tv" aria-label="Now playing video"><div id="yt"></div></div>
 <aside class="player" aria-label="Music player">
   <button id="toggle" data-toggle aria-label="Play music"><i class="ico"></i></button>
   <div class="slot"><img id="pArt" alt=""></div>
@@ -118,7 +119,8 @@
   <canvas id="pWave" aria-hidden="true"></canvas>
   <span id="pTime"></span>
   <button id="backRed" class="chip" hidden><span><i style="font-style:normal">Back to </i>RED</span></button>
-  <button id="tvBtn" class="chip" aria-expanded="false">Watch</button>
+  <button id="mute" aria-label="Mute" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.2v5.6h3.8L12 19.5v-15L6.8 9.2z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="on" d="M15.4 8.8a4.6 4.6 0 0 1 0 6.4M18 6.2a8.2 8.2 0 0 1 0 11.6"/><path class="off" d="M16 9.2l5.6 5.6M21.6 9.2L16 14.8"/></g></svg></button>
+  <button id="tvBtn" class="chip">Watch</button>
   <i id="pBar"></i>
 </aside>
 

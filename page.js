@@ -20,7 +20,7 @@ $('#upcoming').innerHTML = next ? `<strong>${new Date(next.date + 'T12:00').toLo
 $('#shows').innerHTML = SHOWS.map((s, i) => `<li class="${s.big ? 'big' : ''}" style="transition-delay:${i * 70}ms"><b>${esc(s.n)}</b><small><strong>${s.d}, ${esc(s.v)}</strong>${esc(s.t)}</small></li>`).join('');
 $('#turf').innerHTML = CITIES.map(c => `<div class="city"><b>${c.c}</b><div class="crowd" role="img" aria-label="${c.n} shows">${'<span class="sm" data-sm></span>'.repeat(c.n)}</div><small>${esc(c.v)}</small></div>`).join('');
 $('#stops').innerHTML = STOPS.map(s => `<span>${s[0]}</span>`).join('');
-$('#collabList').innerHTML = COLLABS.map((c, i) => `<li style="transition-delay:${i * 45}ms"><button data-k="${c.k}" data-i="${i}">${esc(c.n)}</button></li>`).join('');
+$('#collabList').innerHTML = COLLABS.map((c, i) => `<li style="transition-delay:${i * 45}ms"><button data-i="${i}">${esc(c.n)}</button></li>`).join('');
 $('#featGrid').innerHTML = FEATURES.map((k, i) => `<button class="tile" data-k="${k}" style="transition-delay:${(i % 8 + (i >> 3)) * 40}ms"><span class="im">${img(k, '(max-aspect-ratio:1/1) 25vw, 12vw')}<i class="ico"></i></span><strong>${esc(T[k].t)}</strong><small>${esc(T[k].a)}, ${T[k].y}</small></button>`).join('');
 $('#globeList').innerHTML = ORBIT.map(k => `<li><button data-k="${k}">Play ${esc(T[k].t)}</button></li>`).join('');
 $$('[data-sm]').forEach(e => SM.mount(e, e.dataset.sm || 'before'));
@@ -28,7 +28,7 @@ $$('[data-sm]').forEach(e => SM.mount(e, e.dataset.sm || 'before'));
 /* ---------- collabs ---------- */
 const showCollab = i => {
   const c = COLLABS[i], a = $('#collabArt'); a.srcset = [1200, 2000, 3000].map(n => `${art(c.k, n)} ${n}w`).join(','); a.sizes = '38vw'; a.src = art(c.k, 1200);
-  a.alt = 'Cover art: ' + T[c.k].al; $('#collabNote').textContent = c.t; a.classList.remove('swap'); void a.offsetWidth; a.classList.add('swap');
+  a.alt = 'Cover art: ' + T[c.k].al; $('#collabNote').textContent = c.t; const p = $('#collabPlay'); p.dataset.k = c.k; p.lastElementChild.textContent = T[c.k].t; p.classList.toggle('playing', Music.playing && Music.key === c.k); a.classList.remove('swap'); void a.offsetWidth; a.classList.add('swap');
   $$('#collabList button').forEach((b, j) => b.classList.toggle('on', j == i));
 };
 showCollab(0);
@@ -42,13 +42,20 @@ document.addEventListener('click', e => {
   follow = !!b.closest('.chap'); b.dataset.k === Music.key && Music.playing ? Music.pause() : Music.play(b.dataset.k);
 });
 $('#backRed').onclick = () => { follow = false; Music.play('red'); };
-const tv = $('#tv'), tvBtn = $('#tvBtn');
-tvBtn.onclick = () => { const o = tv.classList.toggle('open'); tvBtn.textContent = o ? 'Tuck away' : 'Watch'; tvBtn.setAttribute('aria-expanded', o); };
+$('#mute').onclick = () => Music.mute();
+// the video plays on the stage screen; Watch takes you to a spot in the crowd facing it
+window.Stage = { hold: false, start() {}, stop() {} };
+const setHold = h => { Stage.hold = h; $('#fly').textContent = h ? 'Back to orbit' : 'Watch from the crowd'; $('#globe').classList.toggle('held', h); };
+Stage.setHold = setHold;
+$('#fly').onclick = () => setHold(!Stage.hold);
+$('#tvBtn').onclick = () => { setHold(true); goTo(stops.findIndex(s => s.sec.id === 'globe')); };
+addEventListener('blur', () => setTimeout(() => { if (document.activeElement?.tagName === 'IFRAME') { document.activeElement.blur(); focus(); } }, 60)); // keep the page keys working after a click on the video
 let shown = '';
-Music.on(({ key, playing, mode }) => {
+Music.on(({ key, playing, mode, muted }) => {
   const t = T[key]; if (shown !== key) { shown = key; $('#pArt').src = art(key, 300); }
-  $('#pTitle').textContent = t.t; $('#pArtist').textContent = t.a; $('#backRed').hidden = key === 'red'; tv.classList.toggle('off', mode !== 'yt'); tvBtn.hidden = mode !== 'yt';
-  $('#toggle').setAttribute('aria-label', playing ? 'Pause music' : 'Play music'); $('[data-toggle-label]').textContent = (playing ? 'Pause ' : 'Play ') + t.t;
+  $('#pTitle').textContent = t.t; $('#pArtist').textContent = t.a; $('#backRed').hidden = key === 'red'; $('#tv').hidden = mode !== 'yt';
+  const m = $('#mute'); m.classList.toggle('muted', muted); m.setAttribute('aria-pressed', muted); m.setAttribute('aria-label', muted ? 'Unmute' : 'Mute'); m.title = muted ? 'Unmute' : 'Mute';
+  $('#toggle').setAttribute('aria-label', playing ? 'Pause music' : 'Play music'); $('#cue').classList.toggle('gone', playing);
   $$('[data-toggle]').forEach(b => b.classList.toggle('playing', playing)); $$('[data-k]').forEach(b => b.classList.toggle('playing', playing && b.dataset.k === key));
 });
 
@@ -101,7 +108,8 @@ function goTo(i, instant) { // a timed glide; snapping is paused while it runs s
   root.style.scrollSnapType = 'none';
   const done = () => { jump(topOf(stops[i])); target = -1; root.style.scrollSnapType = ''; onScroll(); };
   if (instant || calm || far || to === from) return done();
-  const t0 = performance.now(), run = () => { if (id !== glide) return; const k = Math.min(1, (performance.now() - t0) / 620); if (k === 1) return done(); jump(from + (to - from) * (1 - (1 - k) ** 4)); requestAnimationFrame(run); };
+  const slow = Math.min(from, to) < topOf(stops[1]) - 2, ms = slow ? 1900 : 700, ez = slow ? k => k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2 : k => 1 - (1 - k) ** 4; // leaving or returning to the landing page takes its time
+  const t0 = performance.now(), run = () => { if (id !== glide) return; const k = Math.min(1, (performance.now() - t0) / ms); if (k === 1) return done(); jump(from + (to - from) * ez(k)); requestAnimationFrame(run); };
   requestAnimationFrame(run);
 }
 addEventListener('touchstart', () => { if (target >= 0) { glide++; target = -1; root.style.scrollSnapType = ''; } }, { passive: true });
@@ -116,12 +124,13 @@ let lock = 0, lastW = 0, lastD = 0;
 addEventListener('wheel', e => { // trackpads keep coasting after a flick; only a fresh push counts
   if (free() || e.ctrlKey) return; e.preventDefault(); if (menu.classList.contains('open')) return;
   const t = performance.now(), d = Math.abs(e.deltaY), fresh = t - lastW > 140 || d > lastD * 1.6 + 8; lastW = t; lastD = d;
-  if (t < lock || !fresh || d < 4) return; lock = t + 620; move(Math.sign(e.deltaY));
+  if (target >= 0 || t < lock || !fresh || d < 4) return; lock = t + 620; move(Math.sign(e.deltaY));
 }, { passive: false });
 document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); const inMenu = a.closest('#menu'); goTo(+a.dataset.go, inMenu); if (inMenu) closeMenu(); });
 
+let shownStop = -1;
 function onScroll() {
-  cur = nearest(); const s = stops[cur];
+  cur = nearest(); if (cur === shownStop) return; shownStop = cur; const s = stops[cur];
   document.body.dataset.tone = s.sec.classList.contains('sun') ? 'light' : 'dark';
   $$('#dots a').forEach((a, i) => { const on = stops[names[i][1]].sec === s.sec; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); });
   if (s.hist != null) setStep(s.hist); else if (step < 0) setStep(0);
@@ -129,14 +138,13 @@ function onScroll() {
 addEventListener('scroll', onScroll, { passive: true });
 function layout() {
   root.classList.toggle('free', innerHeight < 520); sizeHist(); fit();
-  tv.style.setProperty('--tv', Math.min(1, (innerWidth - 40) / 480, (innerHeight - 150) / 270));
   if (!free()) goTo(cur, true); onScroll(); drawBase();
 }
 let rz; addEventListener('resize', () => { fit(); clearTimeout(rz); rz = setTimeout(layout, 120); });
 
 /* pages announce themselves */
-const enter = { cities: s => $$('#cities .sm').forEach((l, i) => { SM.set(l, 'before'); setTimeout(() => s.classList.contains('in') && SM.slash(l, 1.3), 350 + i * 75); }), world: () => { worldT = performance.now(); }, end: () => setTimeout(() => SM.slash($('#endLogo .sm')), 450) };
-const io = new IntersectionObserver(es => es.forEach(e => { const s = e.target; if (e.intersectionRatio > .5) { if (!s.classList.contains('in')) { s.classList.add('in'); enter[s.id]?.(s); } } else if (!e.isIntersecting) s.classList.remove('in'); }), { threshold: [0, .51] });
+const enter = { cities: s => $$('#cities .sm').forEach((l, i) => { SM.set(l, 'before'); setTimeout(() => s.classList.contains('in') && SM.slash(l, 1.3), 350 + i * 75); }), world: () => { worldT = performance.now(); }, globe: () => Stage.start(), end: () => setTimeout(() => SM.slash($('#endLogo .sm')), 450) };
+const io = new IntersectionObserver(es => es.forEach(e => { const s = e.target; if (e.intersectionRatio > .5) { if (!s.classList.contains('in')) { s.classList.add('in'); enter[s.id]?.(s); } } else if (!e.isIntersecting && s.classList.contains('in')) { s.classList.remove('in'); if (s.id === 'globe') { setHold(false); Stage.stop(); } } }), { threshold: [0, .51] });
 pages.forEach(p => io.observe(p));
 $('#endLogo').onclick = () => SM.slash($('#endLogo .sm'));
 
@@ -212,7 +220,7 @@ function frame(t) {
   if (sec('top') && !calm) letters.forEach((b, i) => { b.style.transform = `scaleY(${(1 + L[i * 2 + 1] * (tall.matches ? .1 : .55)).toFixed(3)})`; });
   $('#pBar').style.transform = `scaleX(${len ? pos / len : 0})`; const tm = len ? `${mmss(pos)} / ${mmss(len)}` : ''; if ($('#pTime').textContent !== tm) $('#pTime').textContent = tm;
   if (stops[cur].hist != null) {
-    const mine = on && Music.key === CHAPTERS[step].k, down = mine && t > swapAt; spinV += ((on ? 200 : 0) - spinV) * .04; spin = (spin + spinV * dt) % 360; if (!calm) disc.style.transform = `rotate(${spin}deg)`;
+    const mine = on && Music.key === CHAPTERS[step].k, down = mine && t > swapAt; spinV += ((on ? 30 : 0) - spinV) * .04; spin = (spin + spinV * dt) % 360; if (!calm) disc.style.transform = `rotate(${spin}deg)`;
     const a = down ? 2 + 13 * (len ? pos / len : 0) : -37, v = a.toFixed(1) + 'deg'; if (v !== armWas) { armWas = v; arm.style.setProperty('--arm', v); }
   }
   if (sec('world')) drawWorld(t);

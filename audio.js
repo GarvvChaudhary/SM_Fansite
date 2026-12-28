@@ -1,11 +1,11 @@
-// The music. Full songs play through the official YouTube player that sits in the bottom bar.
+// The music. Full songs play through the official YouTube player that fills the stage screen on the globe page.
 // If YouTube isn't reachable (or the page was opened by double-click, where YouTube refuses to play), the
 // 30-second official preview is used instead. Your own copy at audio/red.mp3 takes priority for RED.
 const Music = (() => {
   const el = new Audio(); el.preload = 'none'; el.volume = .8;
   const subs = [], out = new Float32Array(32), env = {};
-  let key = 'red', wanted = true, own = false, yt = null, ready = false, mode = location.protocol === 'file:' ? 'el' : 'yt', state = -1, loaded = 'red', dead = {}, swapped = 0, run2 = 0, stuck = 0, clocked = false, lastC = 0;
-  const emit = () => subs.forEach(f => f({ key, playing: playing(), mode }));
+  let muted = false, key = 'red', wanted = true, own = false, yt = null, ready = false, mode = location.protocol === 'file:' ? 'el' : 'yt', state = -1, loaded = 'red', dead = {}, swapped = 0, run2 = 0, stuck = 0, clocked = false, lastC = 0;
+  const emit = () => subs.forEach(f => f({ key, playing: playing(), mode, muted }));
   const playing = () => mode === 'yt' ? state === 1 || (state === 3 && wanted) : !el.paused;
   const modeFor = k => (k === 'red' && own) || location.protocol === 'file:' || !VIDEOS[k] || dead[k] || dead.all ? 'el' : 'yt';
 
@@ -27,14 +27,15 @@ const Music = (() => {
   function play(k) { wanted = true; if (k) key = k; run(); }
   function pause() { wanted = false; halt(); emit(); }
   const toggle = () => playing() ? pause() : play();
+  const mute = () => { muted = el.muted = !muted; if (ready) muted ? yt.mute() : yt.unMute(); emit(); };
   const ended = () => { if (key === 'red') { mode === 'yt' ? (yt.seekTo(0), yt.playVideo()) : (el.currentTime = 0, el.play()); } else play('red'); };
   const fail = k => { dead[k] = 1; loaded = null; if (key === k || k === 'all') { state = -1; wanted ? run() : (mode = modeFor(key), emit()); } };
 
   ['play', 'pause'].forEach(n => el.addEventListener(n, emit)); el.addEventListener('ended', ended);
   if (mode === 'yt') {
     window.onYouTubeIframeAPIReady = () => {
-      yt = new YT.Player('yt', { width: 480, height: 270, videoId: VIDEOS.red, playerVars: { playsinline: 1, rel: 0, origin: location.origin }, events: {
-        onReady: () => { ready = true; yt.setVolume(80); if (wanted) run(); },
+      yt = new YT.Player('yt', { width: 1280, height: 720, videoId: VIDEOS.red, playerVars: { playsinline: 1, rel: 0, controls: 0, disablekb: 1, iv_load_policy: 3, origin: location.origin }, events: {
+        onReady: () => { ready = true; yt.setVolume(80); if (muted) yt.mute(); if (wanted) run(); },
         onStateChange: e => { if (e.data === 2 && Date.now() - swapped < 1500 && wanted) return; if (e.data === -1 && clocked) return; clocked = false; state = e.data; if (state === 0) ended(); else if (state === 1) wanted = true; else if (state === 2 && mode === 'yt') wanted = false; emit(); },
         onError: () => fail(key)
       } });
@@ -83,5 +84,5 @@ const Music = (() => {
   ['click', 'keydown'].forEach(n => addEventListener(n, go, true));
   if (mode === 'el') run();
 
-  return { play, pause, toggle, levels: out, now, dur, bass: () => (out[0] + out[1] + out[2]) / 3, get key() { return key; }, get playing() { return playing(); }, get mode() { return mode; }, on: f => { subs.push(f); f({ key, playing: playing(), mode }); } };
+  return { play, pause, toggle, mute, get muted() { return muted; }, get wanted() { return wanted; }, levels: out, now, dur, bass: () => (out[0] + out[1] + out[2]) / 3, get key() { return key; }, get playing() { return playing(); }, get mode() { return mode; }, on: f => { subs.push(f); f({ key, playing: playing(), mode, muted }); } };
 })();
