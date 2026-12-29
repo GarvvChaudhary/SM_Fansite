@@ -7,13 +7,25 @@ window.UPCOMING = [];
 // Your own copy of RED (full song or instrumental). Put the file in place, then set this to 'audio/red.mp3'.
 window.OWN_RED = '';
 
+// Chef's Special: what plays, in order, once the intro ends. Reorder or swap freely using the names in VIDEOS below.
+// Songs that already have a record on the History page are left out, except RED. Loud first, TT into SHUTDOWN, slow ones last.
+window.MENU = ['luka', 'red', 'champions', 'namastute', 'elevenk', 'asalg', 'madira', 'tourshit', 'hola', 'akatsuki', 'tt', 'shutdown', 'buredin', 'rkr'];
+
+// Seconds to skip at the start of a video. RED opens with a skit; the music itself comes in at 0:54.
+// The TT video holds both diss tracks, SHUTDOWN first; TT begins at 1:56.
+window.STARTS = { red: 54, tt: 116 };
+
+// Uploads that are just the square cover with black bars: the stage screen carries the artwork out to its full width.
+window.SQUARE = ['anthem', 'royalty', 'luka', 'asalg', 'swah', 'gourmet', 'akatsuki', 'bajenge', 'mehenga', 'madira', 'shutdown', 'champions'];
+
 // Official YouTube uploads used for full-length playback.
 window.VIDEOS = {
   red: 'XCIYHCXQoxQ', anthem: 'WP0HVK9Kj7c', royalty: 'YPGImEVcRXs', shaktimaan: 'ZEN3KMdIVZM', nanchaku: 'VjJtH7xM8G4', namastute: 'BAr-KBVnhfY', nayaab: 'blJQvjUfDdg',
   lunch: 'qVcHlaFZf6A', elevenk: 'VEQ-XJWiQMM', rkr: 'mGwz92koI6o', luka: '9mH-57TvCGo', asalg: 'imaDr8QausY', swah: 'Ky-QenzQD6U', pancake: 'H6H39VUGYYw', buzz: 'EtRDi6HhCfg',
   gourmet: 'xe7JzRgpy7M', buredin: 'YlGTkStN5dw', noenema: '_R_A4NYXapY', akatsuki: '5Jmhm3LoKao', chalo: 'Y-hO1jT7FOg', hola: 'De9VIp37CjY', bajenge: 'C5pbk6etTBw', kodak: 'Ecs-foVS74Q',
   bhussi: 'HP_PCp0X91Q', guddi: '-ZkvBj7lmsQ', holi: '5QFL3JzEgrc', mehenga: 'Te0VVDn-tpQ', shaayar: 'rhPDRGjw7XU', good: 'cvyMQMcisqg', sanki: '7f6IslT4qDA', jama: 'xiLgwcZuwuI',
-  sensitive: '02OPySK0jsA', mudda: 'ctJmboUzD9o', kuch: '5HuiDJeSjvw', bazaar: '4jkYZMnDTEE'
+  sensitive: '02OPySK0jsA', mudda: 'ctJmboUzD9o', kuch: '5HuiDJeSjvw', bazaar: '4jkYZMnDTEE',
+  madira: 'CgK2iGxNy7M', tt: 'vgpH9go537Q', shutdown: '57BIO_XLTPk', champions: 'WGlu7qJCOIk', tourshit: 't_QZPzg-kTE'
 };
 
 window.CHAPTERS = [

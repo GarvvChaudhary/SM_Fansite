@@ -41,7 +41,10 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-k]'); if (!b) return;
   follow = !!b.closest('.chap'); b.dataset.k === Music.key && Music.playing ? Music.pause() : Music.play(b.dataset.k);
 });
-$('#backRed').onclick = () => { follow = false; Music.play('red'); };
+const chef = $('#chef'), card = $('#chefCard'), menuOpen = o => { card.classList.toggle('open', o); card.inert = !o; chef.setAttribute('aria-expanded', o); };
+$('#chefList').innerHTML = MENU.map(k => `<li><button data-k="${k}"><strong>${esc(T[k].t)}</strong><small>${esc(T[k].a)}</small><i class="ico"></i></button></li>`).join('');
+menuOpen(false); chef.onclick = () => menuOpen(!card.classList.contains('open'));
+document.addEventListener('click', e => { if (!e.target.closest('#chef,#chefCard')) menuOpen(false); });
 $('#mute').onclick = () => Music.mute();
 // the video plays on the stage screen; Watch takes you to a spot in the crowd facing it
 window.Stage = { hold: false, start() {}, stop() {} };
@@ -53,7 +56,7 @@ addEventListener('blur', () => setTimeout(() => { if (document.activeElement?.ta
 let shown = '';
 Music.on(({ key, playing, mode, muted }) => {
   const t = T[key]; if (shown !== key) { shown = key; $('#pArt').src = art(key, 300); }
-  $('#pTitle').textContent = t.t; $('#pArtist').textContent = t.a; $('#backRed').hidden = key === 'red'; $('#tv').hidden = mode !== 'yt';
+  $('#pTitle').textContent = t.t; $('#pArtist').textContent = t.a; $('#tv').hidden = mode !== 'yt'; $$('.wing').forEach(w => { w.hidden = !SQUARE.includes(key); if (!w.hidden) w.style.setProperty('--art', `url("${art(key, 1000)}")`); });
   const m = $('#mute'); m.classList.toggle('muted', muted); m.setAttribute('aria-pressed', muted); m.setAttribute('aria-label', muted ? 'Unmute' : 'Mute'); m.title = muted ? 'Unmute' : 'Mute';
   $('#toggle').setAttribute('aria-label', playing ? 'Pause music' : 'Play music'); $('#cue').classList.toggle('gone', playing);
   $$('[data-toggle]').forEach(b => b.classList.toggle('playing', playing)); $$('[data-k]').forEach(b => b.classList.toggle('playing', playing && b.dataset.k === key));
@@ -115,6 +118,8 @@ function goTo(i, instant) { // a timed glide; snapping is paused while it runs s
 addEventListener('touchstart', () => { if (target >= 0) { glide++; target = -1; root.style.scrollSnapType = ''; } }, { passive: true });
 const move = d => goTo((target < 0 ? nearest() : target) + d);
 addEventListener('keydown', e => {
+  if (root.classList.contains('intro')) return;
+  if (e.key === 'Escape' && card.classList.contains('open')) { menuOpen(false); return chef.focus({ preventScroll: true }); }
   if (e.key === 'Escape' && menu.classList.contains('open')) return closeMenu();
   if (e.ctrlKey || e.metaKey || e.altKey || free() || menu.classList.contains('open')) return;
   const onBtn = e.target.closest?.('button,a,input'), d = { PageDown: 1, PageUp: -1, ArrowDown: 1, ArrowUp: -1 }[e.key] || (e.key === ' ' && !onBtn ? (e.shiftKey ? -1 : 1) : 0);
@@ -122,7 +127,7 @@ addEventListener('keydown', e => {
 });
 let lock = 0, lastW = 0, lastD = 0;
 addEventListener('wheel', e => { // trackpads keep coasting after a flick; only a fresh push counts
-  if (free() || e.ctrlKey) return; e.preventDefault(); if (menu.classList.contains('open')) return;
+  if (root.classList.contains('intro')) return e.preventDefault(); if (e.target.closest?.('#chefCard')) return; if (free() || e.ctrlKey) return; e.preventDefault(); if (menu.classList.contains('open')) return;
   const t = performance.now(), d = Math.abs(e.deltaY), fresh = t - lastW > 140 || d > lastD * 1.6 + 8; lastW = t; lastD = d;
   if (target >= 0 || t < lock || !fresh || d < 4) return; lock = t + 620; move(Math.sign(e.deltaY));
 }, { passive: false });
@@ -229,5 +234,5 @@ function frame(t) {
   wx.clearRect(0, 0, w * 2, h * 2); wx.fillStyle = '#c4161c'; const n = Math.floor(w / 7);
   for (let i = 0; i < n; i++) { const v = L[Math.floor(Math.abs(i / n - .5) * 2 * 30)], bh = Math.max(6, v * h * 1.7); wx.beginPath(); wx.roundRect(i * 14, h - bh / 2, 6, bh, 3); wx.fill(); }
 }
-history.scrollRestoration = 'manual'; layout(); document.fonts.ready.then(layout); requestAnimationFrame(frame);
+history.scrollRestoration = 'manual'; layout(); document.fonts.ready.then(layout); fontsReady.then(layout); requestAnimationFrame(frame);
 }

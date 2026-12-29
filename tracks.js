@@ -386,5 +386,41 @@ window.TRACKS = {
   "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ea/de/0f/eade0fc6-3ae9-574a-0939-46d89e43f348/mzaf_8660100046174678290.plus.aac.p.m4a",
   "c": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ca/17/f6/ca17f6be-b117-17c5-5a75-c46f1f46f046/885288155235.jpg/600x600bb.jpg",
   "u": "https://music.apple.com/in/album/dilli-jale-roz/6796275116?i=6796275121"
+ },
+ "champions": {
+  "t": "Champions",
+  "a": "Seedhe Maut & Rawal",
+  "y": "2023",
+  "al": "Lunch Break",
+  "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e9/5b/fe/e95bfe5b-fd6c-6a71-6d99-7bf700138a3a/mzaf_1307637205035837574.plus.aac.p.m4a",
+  "c": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/97/00/d4/9700d4a5-393c-2441-60af-ba2d923a38e3/8445162961745.jpg/600x600bb.jpg",
+  "u": "https://music.apple.com/in/album/champions/1703238277?i=1703239547"
+ },
+ "tt": {
+  "t": "TT",
+  "a": "Seedhe Maut",
+  "y": "2024",
+  "al": "TT - Single",
+  "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6e/77/03/6e7703be-6419-7f90-ae5b-d3cbea219544/mzaf_16147551904806474213.plus.aac.p.m4a",
+  "c": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/47/86/26/478626bb-1047-c8da-e9eb-6cda58dff9b8/8447053238783.jpg/600x600bb.jpg",
+  "u": "https://music.apple.com/in/album/tt/1777087271?i=1777087520"
+ },
+ "shutdown": {
+  "t": "SHUTDOWN",
+  "a": "Seedhe Maut",
+  "y": "2024",
+  "al": "SHUTDOWN - Single",
+  "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ff/1c/03/ff1c03e4-6a9c-7211-6b45-6e321b740e1f/mzaf_11546715017408977541.plus.aac.p.m4a",
+  "c": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/1b/22/fe/1b22fe77-3a1a-22b8-3e6d-69db6a8e7139/8447053238790.jpg/600x600bb.jpg",
+  "u": "https://music.apple.com/in/album/shutdown/1777837006?i=1777837223"
+ },
+ "tourshit": {
+  "t": "TOUR SHIT!",
+  "a": "Seedhe Maut",
+  "y": "2023",
+  "al": "TOUR SHIT!",
+  "p": "",
+  "c": "https://i.ytimg.com/vi/t_QZPzg-kTE/maxresdefault.jpg",
+  "u": "https://www.youtube.com/watch?v=t_QZPzg-kTE"
  }
 };

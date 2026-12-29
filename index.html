@@ -1,23 +1,47 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="intro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Seedhe Maut Junc</title>
 <meta name="description" content="An unofficial fan-made history of Seedhe Maut: from cyphers in Deer Park to a world tour.">
-<link rel="icon" href="https://www.seedhemaut.com/wp-content/uploads/2025/08/Sm-header-logo.svg">
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,100..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css" onerror="if(!this.n)this.n=0;if(this.n++<5)setTimeout(()=>this.href=this.href,500)">
-<link rel="preload" as="script" href="tracks.js">
-<link rel="preload" as="script" href="data.js">
-<link rel="preload" as="script" href="logo.js">
-<link rel="preload" as="script" href="audio.js">
-<link rel="preload" as="script" href="page.js">
-<link rel="preload" as="script" href="globe.js">
+<link rel="stylesheet" href="style.css?v=7" onerror="if(!this.n)this.n=0;if(this.n++<5)setTimeout(()=>this.href=this.href,500)">
+<link rel="preload" as="script" href="tracks.js?v=7">
+<link rel="preload" as="script" href="data.js?v=7">
+<link rel="preload" as="script" href="logo.js?v=7">
+<link rel="preload" as="script" href="audio.js?v=7">
+<link rel="preload" as="script" href="page.js?v=7">
+<link rel="preload" as="script" href="globe.js?v=7">
+<link rel="preload" as="script" href="intro.js?v=7">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<script>
+// Some networks drop downloads now and then. Everything the page needs is asked for again instead of being left missing.
+window.grab = async (url, tries = 6) => { for (let i = 0; ; i++) try { const r = await fetch(url, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw r.status; return await r.blob(); } catch (e) { if (i >= tries - 1) throw e; await new Promise(r => setTimeout(r, 250 * 2 ** i)); } };
+window.lib = (() => { const C = 'https://cdn.jsdelivr.net/npm/three@0.170.0/', got = {}; const get = f => got[f] ??= grab(C + f); return { // fetched first, so that import() finds the files already in the cache
+  three: async () => { await get('build/three.module.min.js').catch(() => {}); return import('three'); },
+  gltf: async () => { await Promise.all([lib.three(), get('examples/jsm/loaders/GLTFLoader.js'), get('examples/jsm/utils/BufferGeometryUtils.js')]); return import(C + 'examples/jsm/loaders/GLTFLoader.js'); } }; })();
+addEventListener('error', e => { const m = e.target; if (m?.tagName !== 'IMG' || (m.n = (m.n || 0) + 1) > 5) return; setTimeout(() => { const s = m.srcset, u = m.src; if (s) { m.srcset = ''; m.srcset = s; } m.src = u; }, 300 * 2 ** m.n); }, true);
+window.fontsReady = (async () => {
+  await document.fonts.ready; const F = '"Anek Devanagari"'; await document.fonts.load('800 20px ' + F, 'Aसी').catch(() => {});
+  if ([...document.fonts].some(f => /Anek/.test(f.family) && f.status === 'loaded') && ![...document.fonts].some(f => /Anek/.test(f.family) && f.status === 'error')) return;
+  const css = await (await grab(document.querySelector('link[href*="fonts.googleapis.com/css"]').href)).text();
+  await Promise.all([...css.matchAll(/@font-face\s*{([^}]*)}/g)].map(async ([, b]) => { const v = k => b.match(new RegExp(k + ':\\s*([^;]+);'))?.[1]; const u = b.match(/url\(([^)]+)\)/)[1]; if (!/U\+0900|U\+0000/.test(v('unicode-range') || 'U+0000')) return; document.fonts.add(await new FontFace('Anek Devanagari', await (await grab(u)).arrayBuffer(), { weight: v('font-weight'), stretch: v('font-stretch'), unicodeRange: v('unicode-range') }).load()); }));
+})().catch(() => {});
+</script>
 </head>
 <body data-tone="dark">
+
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="introHi">
+  <div class="hi"><p>Welcome to this fan-made</p><h2 id="introHi">Seedhe Maut virtual experience</h2><button class="btn" id="enter"><i class="ico"></i>Enter</button><small>Turn your sound up</small></div>
+  <p class="say" aria-hidden="true"><b>TERA</b><b>BHAI</b><b>SEEDHE</b><b>MAUT</b></p>
+  <p class="tbsm4" aria-hidden="true"><b><i>T</i></b><b><i>B</i></b><b><i>S</i></b><b><i>M</i></b></p>
+  <div id="introScene"></div><i id="introWipe"></i>
+  <button id="introSkip" class="chip">Skip intro</button>
+</div>
 
 <button id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span class="sm" data-sm></span></button>
 <div id="menu" aria-hidden="true" inert>
@@ -99,7 +123,7 @@
 </section>
 
 <section class="page space" id="globe" data-name="Live from Earth">
-  <div id="tv" aria-label="The current song's video, on the stage screen"><div id="yt"></div></div>
+  <div id="tv" aria-label="The current song's video, on the stage screen"><div id="yt"></div><i class="wing"></i><i class="wing"></i></div>
   <canvas id="space" aria-label="A Seedhe Maut concert on top of the Earth, with their best-known tracks orbiting around it"></canvas>
   <h2 data-a>Live from Earth</h2>
   <p class="globe-hint" id="globeHint" data-a>Drag to spin. Tap a track to play it.</p>
@@ -108,15 +132,17 @@
 </section>
 
 <footer class="page ink" id="end" data-name="Credits">
-  <button class="end-logo" id="endLogo" aria-label="Swing the sword"><span class="sm" data-sm></span></button>
+  <div class="end-top"><button class="end-logo" id="endLogo" aria-label="Swing the sword"><span class="sm" data-sm></span></button><p class="tbsm" data-a><b>TBSM</b><span>Tera Bhai Seedhe Maut</span></p></div>
   <p class="foot-big" data-a>Made by a fan. Not affiliated with Seedhe Maut, DL91 or Azadi Records.</p>
   <div class="foot-cols">
     <div data-a><h3>The real thing</h3><a href="https://www.seedhemaut.com/">seedhemaut.com</a><a href="https://www.youtube.com/@SeedheMaut">YouTube</a><a href="https://open.spotify.com/artist/2oBG74gAocPMFv6Ij9ykdo">Spotify</a><a href="https://www.instagram.com/seedhemaut/">Instagram</a></div>
     <div data-a><h3>Where the facts come from</h3><a href="https://en.wikipedia.org/wiki/Seedhe_Maut">Wikipedia</a><a href="https://rollingstoneindia.com/seedhe-maut-smx-tour-dates-tickets-cities">Rolling Stone India</a><a href="https://www.ticketfairy.com/word/2026/06/18/seedhe-maut-unveil-massive-uk-europe-and-north-america-tour/">Ticket Fairy</a><a href="https://www.musicplus.in/rolling-loud-india-2026-55000-fans-2027-return/">MusicPlus</a><a href="https://www.shazam.com/artist/seedhe-maut/1233336608/events">Shazam gig listings</a></div>
-    <div data-a><h3>Credits</h3><span>Songs play from official YouTube uploads.</span><span>Portrait and cover art: Apple Music.</span><span>Logo and stage photo: seedhemaut.com.</span><a href="https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_earth_daymap.jpg">Earth: Solar System Scope, CC BY 4.0</a></div>
+    <div data-a><h3>Credits</h3><span>Songs play from official YouTube uploads.</span><span>Portrait and cover art: Apple Music.</span><span>Logo and stage photo: seedhemaut.com.</span><span>3D figures: MakeHuman (CC0), Ara 3D Gen.</span><a href="https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_earth_daymap.jpg">Earth: Solar System Scope, CC BY 4.0</a></div>
   </div>
 </footer>
 </main>
+
+<div id="chefCard" role="region" aria-label="Chef’s Special playlist"><h3>Chef’s Special</h3><p>Plays top to bottom. Pick any dish.</p><ol id="chefList"></ol></div>
 
 <aside class="player" aria-label="Music player">
   <button id="toggle" data-toggle aria-label="Play music"><i class="ico"></i></button>
@@ -124,7 +150,7 @@
   <div class="p-text"><strong id="pTitle"></strong><span id="pArtist"></span></div>
   <canvas id="pWave" aria-hidden="true"></canvas>
   <span id="pTime"></span>
-  <button id="backRed" class="chip" hidden><span><i style="font-style:normal">Back to </i>RED</span></button>
+  <button id="chef" class="chip" aria-expanded="false" aria-controls="chefCard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11M4 12h11M4 18h7M19 6v10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16.8" cy="17" r="2.6" fill="currentColor"/></svg><span>Chef’s Special</span></button>
   <button id="mute" aria-label="Mute" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.2v5.6h3.8L12 19.5v-15L6.8 9.2z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="on" d="M15.4 8.8a4.6 4.6 0 0 1 0 6.4M18 6.2a8.2 8.2 0 0 1 0 11.6"/><path class="off" d="M16 9.2l5.6 5.6M21.6 9.2L16 14.8"/></g></svg></button>
   <button id="tvBtn" class="chip">Watch</button>
   <i id="pBar"></i>
